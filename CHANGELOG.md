@@ -21,9 +21,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   refusal, and allows 30 views per store per hour. Needs order tracking on and the
   Personalization signing secret set. Item prices are shown before tax.
 
-## [1.6.1] - 2026-10-28
+## [1.6.1] - 2026-11-03
 
 ### Fixed
+- **The agentic commerce feed always publishes prices including VAT,** whatever the
+  shop's "Display prices in the shop" setting. Shops that display prices including tax
+  see no change.
 - **The in-chat checkout no longer reports an unpaid order as confirmed.** If an
   allowed gateway reports success but leaves the order `pending` (it takes payment
   on another page, such as a hosted card form or a redirect), the order is

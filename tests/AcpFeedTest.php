@@ -70,7 +70,7 @@ class AcpFeedTest extends TestCase {
 		Functions\when( 'get_bloginfo' )->justReturn( 'Test Shop' );
 		Functions\when( 'home_url' )->justReturn( 'https://shop.example.test' );
 		Functions\when( 'wp_get_attachment_image_url' )->justReturn( 'https://shop.example.test/img.jpg' );
-		Functions\when( 'wc_get_price_to_display' )->alias(
+		Functions\when( 'wc_get_price_including_tax' )->alias(
 			function ( $product ) {
 				return (float) $product->get_price();
 			}
@@ -237,6 +237,16 @@ class AcpFeedTest extends TestCase {
 
 		$this->assertSame( 1, $result['total'] );
 		$this->assertSame( 'VISIBLE-1', $result['products'][0]['id'] );
+	}
+
+	public function test_price_is_published_including_vat_even_when_the_shop_displays_it_excluding() {
+		Functions\when( 'wc_get_price_to_display' )->justReturn( 25.0 );
+		Functions\when( 'wc_get_price_including_tax' )->justReturn( 30.0 );
+		$this->with_products( array( new Idea89_Fake_Acp_Product( array( 'sku' => 'EXVAT-1', 'price' => '25.00' ) ) ) );
+
+		$result = $this->feed()->build( 1, 200 );
+
+		$this->assertSame( '30.00', $result['products'][0]['price']['amount'] );
 	}
 
 	public function test_an_out_of_stock_product_appears_with_out_of_stock_availability_not_dropped() {

@@ -413,7 +413,7 @@ class Idea89_Acp_Feed {
 	}
 
 	/**
-	 * The display price WooCommerce would show a shopper, or null when the
+	 * The price a shopper pays, VAT included, or null when the
 	 * product has no price to resolve at all. Checked in two steps: an
 	 * unset/empty raw price (get_price() === '') is a different situation
 	 * from a real price that happens to compute to zero after tax display,
@@ -429,9 +429,17 @@ class Idea89_Acp_Feed {
 			return null;
 		}
 
-		$price = function_exists( 'wc_get_price_to_display' )
-			? (float) wc_get_price_to_display( $product )
-			: (float) $raw;
+		// VAT included whatever the shop's own "Display prices in the shop"
+		// setting says: agents show this price to consumers, and UK consumer
+		// prices must include VAT (Merchant Center expects the same). With
+		// taxes off, wc_get_price_including_tax() returns the price as entered.
+		if ( function_exists( 'wc_get_price_including_tax' ) ) {
+			$price = (float) wc_get_price_including_tax( $product );
+		} elseif ( function_exists( 'wc_get_price_to_display' ) ) {
+			$price = (float) wc_get_price_to_display( $product );
+		} else {
+			$price = (float) $raw;
+		}
 
 		return $price > 0.0 ? $price : null;
 	}

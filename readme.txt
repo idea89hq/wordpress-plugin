@@ -143,6 +143,7 @@ Yes, compatibility is declared explicitly, so the plugin works correctly with Wo
 * **Your team can see an order in the IDEA89 Inbox.** When a customer gives an order number in a live chat, a team member can open that order from the Inbox: status, items with links to the product pages, totals, delivery method, tracking and status history, plus whether the email and delivery postcode given in the chat match the order. It is read only and answers only the IDEA89 dashboard, with a two-minute pass for one order signed with your signing secret. It never sends names, addresses, email addresses, phone numbers, payment details or order notes, and allows 30 views per store per hour. Needs order tracking on and the Personalization signing secret set.
 
 = 1.6.1 =
+* **Fixed:** the product feed for AI shopping agents now always lists prices including VAT, whatever your "Display prices in the shop" setting. Shops that already display prices including tax see no change.
 * **Fixed:** the in-chat checkout no longer says "Order confirmed" for an order that has not been paid. If a payment method needs your own checkout page to take the payment (a card form or a redirect), the order is cancelled, its stock is released, and the shopper is asked to pay on the checkout page.
 
 = 1.6.0 =
@@ -232,7 +233,7 @@ Yes, compatibility is declared explicitly, so the plugin works correctly with Wo
 Lets your team open the order a customer names in a live chat from the IDEA89 Inbox. Read only; needs order tracking on and the signing secret set.
 
 = 1.6.1 =
-Fixes the in-chat checkout confirming an order that a payment method had left unpaid. No settings to change.
+Fixes the in-chat checkout confirming an order that a payment method had left unpaid, and lists prices including VAT in the product feed for AI shopping agents. No settings to change.
 
 = 1.6.0 =
 Adds a product image gallery, terms and conditions, phone rules, discount codes and full totals to the in-chat checkout. No settings to change.
