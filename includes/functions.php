@@ -141,12 +141,33 @@ function idea89_order_endpoints() {
 	static $endpoints = null;
 
 	if ( null === $endpoints ) {
-		$endpoints = new Idea89_Order_Endpoints(
+		$sanitizer = new Idea89_Order_Sanitizer( new Idea89_Tracking_Url_Resolver() );
+		$resolver  = new Idea89_Order_Endpoints(
 			idea89_order_tracking_config(),
-			new Idea89_Order_Sanitizer( new Idea89_Tracking_Url_Resolver() ),
+			$sanitizer,
 			new Idea89_Guest_Rate_Limit(),
 			idea89_personalization_config(),
 			idea89_config()
+		);
+
+		// Staff order view: reuses the shopper lookup's order-number
+		// resolution so sequential-number plugins behave identically.
+		$staff = new Idea89_Staff_Order(
+			idea89_order_tracking_config(),
+			idea89_personalization_config(),
+			idea89_config(),
+			$sanitizer,
+			new Idea89_Guest_Rate_Limit( Idea89_Staff_Order::RATE_MAX, HOUR_IN_SECONDS, Idea89_Staff_Order::RATE_PREFIX ),
+			array( $resolver, 'find_order' )
+		);
+
+		$endpoints = new Idea89_Order_Endpoints(
+			idea89_order_tracking_config(),
+			$sanitizer,
+			new Idea89_Guest_Rate_Limit(),
+			idea89_personalization_config(),
+			idea89_config(),
+			$staff
 		);
 	}
 

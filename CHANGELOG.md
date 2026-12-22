@@ -7,6 +7,20 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.6.2] - 2026-12-22
+
+### Added
+- **Your team can see an order in the IDEA89 Inbox.** When a customer gives an order
+  number in a live chat, a team member can open that order from the Inbox: status,
+  items with links to the product pages, totals, delivery method, tracking and status
+  history, plus whether the email and delivery postcode given in the chat match the
+  order. New route `/idea89/staff/order?pass=`, read only. It answers only the IDEA89
+  dashboard, with a pass that is signed with your signing secret, names one order and
+  lasts two minutes. It never returns names, addresses, email addresses, phone
+  numbers, payment details or order notes, gives the same "not found" for every
+  refusal, and allows 30 views per store per hour. Needs order tracking on and the
+  Personalization signing secret set. Item prices are shown before tax.
+
 ## [1.6.1] - 2026-10-28
 
 ### Fixed

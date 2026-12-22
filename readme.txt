@@ -5,7 +5,7 @@ Requires at least: 6.4
 Tested up to: 7.1
 Requires PHP: 7.4
 Requires Plugins: woocommerce
-Stable tag: 1.6.1
+Stable tag: 1.6.2
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -139,6 +139,9 @@ Yes, compatibility is declared explicitly, so the plugin works correctly with Wo
 
 == Changelog ==
 
+= 1.6.2 =
+* **Your team can see an order in the IDEA89 Inbox.** When a customer gives an order number in a live chat, a team member can open that order from the Inbox: status, items with links to the product pages, totals, delivery method, tracking and status history, plus whether the email and delivery postcode given in the chat match the order. It is read only and answers only the IDEA89 dashboard, with a two-minute pass for one order signed with your signing secret. It never sends names, addresses, email addresses, phone numbers, payment details or order notes, and allows 30 views per store per hour. Needs order tracking on and the Personalization signing secret set.
+
 = 1.6.1 =
 * **Fixed:** the in-chat checkout no longer says "Order confirmed" for an order that has not been paid. If a payment method needs your own checkout page to take the payment (a card form or a redirect), the order is cancelled, its stock is released, and the shopper is asked to pay on the checkout page.
 
@@ -224,6 +227,9 @@ Yes, compatibility is declared explicitly, so the plugin works correctly with Wo
 * Initial release. Catalogue, category, page, coupon, FAQ and content sync; storefront chat widget with WooCommerce Store API add-to-cart; admin settings with Test Connection and Sync Now.
 
 == Upgrade Notice ==
+
+= 1.6.2 =
+Lets your team open the order a customer names in a live chat from the IDEA89 Inbox. Read only; needs order tracking on and the signing secret set.
 
 = 1.6.1 =
 Fixes the in-chat checkout confirming an order that a payment method had left unpaid. No settings to change.

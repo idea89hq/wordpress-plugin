@@ -94,6 +94,16 @@ class Idea89_Guest_Rate_Limit {
 	}
 
 	/**
+	 * Seconds until the caller's current window ends, for a Retry-After header.
+	 *
+	 * @param string $ip Client IP address (or any stable caller id).
+	 * @return int At least 1.
+	 */
+	public function retry_after( $ip ) {
+		return max( 1, $this->remaining( $this->key( $ip ) ) );
+	}
+
+	/**
 	 * Seconds left in the current window, falling back to a full window.
 	 *
 	 * @param string $key Transient key.

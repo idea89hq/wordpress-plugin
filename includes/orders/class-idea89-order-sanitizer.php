@@ -154,13 +154,47 @@ class Idea89_Order_Sanitizer {
 	 * @return string
 	 */
 	private function format_total( $order ) {
+		return $this->format_money( $order->get_total(), $order->get_currency() );
+	}
+
+	/**
+	 * Formats an amount as a plain display string in the given currency.
+	 *
+	 * Shared with the staff order view so every money field reads the same
+	 * way as the total the shopper widget shows.
+	 *
+	 * @param float|string $amount   Amount.
+	 * @param string       $currency Currency code.
+	 * @return string
+	 */
+	public function format_money( $amount, $currency ) {
 		if ( ! function_exists( 'wc_price' ) ) {
-			return (string) $order->get_total();
+			return (string) $amount;
 		}
 
-		$html = wc_price( $order->get_total(), array( 'currency' => $order->get_currency() ) );
+		$html = wc_price( $amount, array( 'currency' => $currency ) );
 
 		return trim( html_entity_decode( wp_strip_all_tags( $html ), ENT_QUOTES, 'UTF-8' ) );
+	}
+
+	/**
+	 * Tracking entries for one order, as the shopper payload builds them.
+	 *
+	 * @param WC_Order $order The order.
+	 * @return array<int,array<string,mixed>>
+	 */
+	public function tracking_for( $order ) {
+		return $this->tracking( $order );
+	}
+
+	/**
+	 * Human-readable label for a status, as the shopper payload shows it.
+	 *
+	 * @param string $status WooCommerce status.
+	 * @return string
+	 */
+	public function label_for( $status ) {
+		return $this->status_label( $status );
 	}
 
 	/**

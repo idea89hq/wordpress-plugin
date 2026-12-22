@@ -109,6 +109,7 @@ class Idea89_Plugin {
 		require_once IDEA89_PLUGIN_DIR . 'includes/locator/class-idea89-locator-page.php';
 		require_once IDEA89_PLUGIN_DIR . 'includes/personalization/class-idea89-personalization-config.php';
 		require_once IDEA89_PLUGIN_DIR . 'includes/personalization/class-idea89-identity-token.php';
+		require_once IDEA89_PLUGIN_DIR . 'includes/orders/class-idea89-staff-order.php';
 		require_once IDEA89_PLUGIN_DIR . 'includes/orders/class-idea89-order-endpoints.php';
 		require_once IDEA89_PLUGIN_DIR . 'includes/checkout/class-idea89-checkout-rest.php';
 		require_once IDEA89_PLUGIN_DIR . 'includes/acp/class-idea89-acp-feed.php';

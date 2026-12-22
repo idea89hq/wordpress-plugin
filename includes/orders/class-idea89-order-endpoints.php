@@ -59,6 +59,13 @@ class Idea89_Order_Endpoints {
 	private $plugin_config;
 
 	/**
+	 * Staff order view, or null when not wired (tests).
+	 *
+	 * @var Idea89_Staff_Order|null
+	 */
+	private $staff_order;
+
+	/**
 	 * Constructor.
 	 *
 	 * @param Idea89_Order_Tracking_Config  $config          Settings accessor.
@@ -66,19 +73,22 @@ class Idea89_Order_Endpoints {
 	 * @param Idea89_Guest_Rate_Limit       $rate_limit      Guest throttle.
 	 * @param Idea89_Personalization_Config $personalization Personalization settings.
 	 * @param Idea89_Config                 $plugin_config   Plugin settings.
+	 * @param Idea89_Staff_Order|null       $staff_order     Staff order view.
 	 */
 	public function __construct(
 		Idea89_Order_Tracking_Config $config,
 		Idea89_Order_Sanitizer $sanitizer,
 		Idea89_Guest_Rate_Limit $rate_limit,
 		Idea89_Personalization_Config $personalization,
-		Idea89_Config $plugin_config
+		Idea89_Config $plugin_config,
+		$staff_order = null
 	) {
 		$this->config          = $config;
 		$this->sanitizer       = $sanitizer;
 		$this->rate_limit      = $rate_limit;
 		$this->personalization = $personalization;
 		$this->plugin_config   = $plugin_config;
+		$this->staff_order     = $staff_order;
 	}
 
 	/**
@@ -129,6 +139,13 @@ class Idea89_Order_Endpoints {
 			case 'products/live':
 				$this->handle_live();
 				break;
+			case 'staff/order':
+				// Its own gate and its own uniform 404: see Idea89_Staff_Order.
+				if ( ! $this->staff_order instanceof Idea89_Staff_Order ) {
+					$this->send( array( 'error' => 'order_not_found' ), 404 );
+				}
+				$this->staff_order->handle();
+				break;
 			default:
 				$this->send( array( 'error' => 'not_found' ), 404 );
 		}
@@ -157,7 +174,7 @@ class Idea89_Order_Endpoints {
 			return null;
 		}
 
-		$allowed = array( 'customer/me', 'orders/recent', 'orders/detail', 'orders/lookup', 'products/live' );
+		$allowed = array( 'customer/me', 'orders/recent', 'orders/detail', 'orders/lookup', 'products/live', 'staff/order' );
 
 		return in_array( $rest, $allowed, true ) ? $rest : 'unknown';
 	}
@@ -421,7 +438,7 @@ class Idea89_Order_Endpoints {
 	 * @param string $number Order number as the shopper typed it.
 	 * @return WC_Order|null
 	 */
-	private function find_order( $number ) {
+	public function find_order( $number ) {
 		$number = trim( (string) $number );
 
 		if ( '' === $number ) {

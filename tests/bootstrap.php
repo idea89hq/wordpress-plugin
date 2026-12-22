@@ -241,3 +241,55 @@ class Fake_WC_Product {
 	public function get_attributes() { return $this->data['attributes']; }
 	public function get_available_variations() { return $this->data['available_variations']; }
 }
+
+/**
+ * Configurable WC_Order stand-in, shared by OrderLookupStatusTest (id and
+ * status only) and StaffOrderTest (the full read surface). Defined here, not
+ * in either test, so load order cannot decide which shape a test gets.
+ */
+if ( ! class_exists( 'WC_Order' ) ) {
+	class WC_Order {
+		public $data = array();
+
+		public function __construct( $id = 0, $status = 'processing', array $data = array() ) {
+			$this->data = array_merge(
+				array(
+					'id'              => $id,
+					'status'          => $status,
+					'order_number'    => (string) $id,
+					'currency'        => 'GBP',
+					'subtotal'        => '30.00',
+					'shipping_total'  => '4.50',
+					'discount_total'  => '3.00',
+					'total'           => '31.50',
+					'shipping_method' => 'Royal Mail Tracked 48',
+					'billing_email'   => 'jane@example.com',
+					'shipping_postcode' => 'SW1A 1AA',
+					'has_shipping'    => true,
+					'date_created'    => null,
+					'items'           => array(),
+					'meta'            => array(),
+					'edit_url'        => 'https://store.example/wp-admin/post.php?post=45&action=edit',
+				),
+				$data
+			);
+		}
+
+		public function get_id() { return $this->data['id']; }
+		public function get_order_number() { return $this->data['order_number']; }
+		public function get_status() { return $this->data['status']; }
+		public function get_currency() { return $this->data['currency']; }
+		public function get_subtotal() { return $this->data['subtotal']; }
+		public function get_shipping_total() { return $this->data['shipping_total']; }
+		public function get_discount_total() { return $this->data['discount_total']; }
+		public function get_total() { return $this->data['total']; }
+		public function get_shipping_method() { return $this->data['shipping_method']; }
+		public function get_billing_email() { return $this->data['billing_email']; }
+		public function get_shipping_postcode() { return $this->data['shipping_postcode']; }
+		public function has_shipping_address() { return $this->data['has_shipping']; }
+		public function get_date_created() { return $this->data['date_created']; }
+		public function get_items() { return $this->data['items']; }
+		public function get_meta( $key, $single = true ) { return isset( $this->data['meta'][ $key ] ) ? $this->data['meta'][ $key ] : ''; }
+		public function get_edit_order_url() { return $this->data['edit_url']; }
+	}
+}
