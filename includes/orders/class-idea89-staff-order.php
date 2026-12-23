@@ -392,7 +392,7 @@ class Idea89_Staff_Order {
 		$out     = array();
 
 		if ( ! is_array( $notes ) ) {
-			return $out;
+			$notes = array();
 		}
 
 		foreach ( $notes as $note ) {
@@ -407,6 +407,18 @@ class Idea89_Staff_Order {
 			$out[] = array(
 				'status_label' => trim( $m[1] ),
 				'at'           => (string) $this->iso( isset( $note->date_created ) ? $note->date_created : null ),
+			);
+		}
+
+		// Not every change leaves a note (the first status, or a change made in
+		// code), so the list could stop short of where the order is now. The
+		// current status closes it.
+		$current = function_exists( 'wc_get_order_status_name' ) ? (string) wc_get_order_status_name( $order->get_status() ) : '';
+		$latest  = empty( $out ) ? null : $out[ count( $out ) - 1 ]['status_label'];
+		if ( '' !== $current && $current !== $latest ) {
+			$out[] = array(
+				'status_label' => $current,
+				'at'           => (string) $this->iso( $order->get_date_modified() ),
 			);
 		}
 

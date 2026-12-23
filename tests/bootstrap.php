@@ -288,6 +288,7 @@ if ( ! class_exists( 'WC_Order' ) ) {
 		public function get_shipping_postcode() { return $this->data['shipping_postcode']; }
 		public function has_shipping_address() { return $this->data['has_shipping']; }
 		public function get_date_created() { return $this->data['date_created']; }
+		public function get_date_modified() { return isset( $this->data['date_modified'] ) ? $this->data['date_modified'] : null; }
 		public function get_items() { return $this->data['items']; }
 		public function get_meta( $key, $single = true ) { return isset( $this->data['meta'][ $key ] ) ? $this->data['meta'][ $key ] : ''; }
 		public function get_edit_order_url() { return $this->data['edit_url']; }

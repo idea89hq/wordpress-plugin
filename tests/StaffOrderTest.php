@@ -91,6 +91,8 @@ class StaffOrderTest extends TestCase {
 		Functions\when( 'wp_get_attachment_image_url' )->justReturn( 'https://store.example/img/lav.jpg' );
 		Functions\when( 'esc_url_raw' )->returnArg( 1 );
 		Functions\when( 'wc_get_order_notes' )->justReturn( array() );
+		// No status name by default, so tests that only look at notes see only notes.
+		Functions\when( 'wc_get_order_status_name' )->justReturn( '' );
 	}
 
 	protected function tearDown(): void {
@@ -375,6 +377,41 @@ class StaffOrderTest extends TestCase {
 			$result['body']['order']['history']
 		);
 		$this->assertStringNotContainsString( 'SECRET', json_encode( $result['body'] ) );
+	}
+
+	public function test_history_ends_at_the_current_status_when_no_note_was_left_for_it() {
+		Functions\when( 'wc_get_order_status_name' )->alias(
+			function ( $status ) {
+				return 'completed' === $status ? 'Completed' : ucfirst( $status );
+			}
+		);
+		Functions\when( 'wc_get_order_notes' )->justReturn(
+			array(
+				(object) array( 'content' => 'Order status changed from Pending payment to Processing.', 'added_by' => 'system', 'customer_note' => false, 'date_created' => new DateTime( '2026-12-01T10:20:30+00:00' ) ),
+			)
+		);
+		$order = $this->order( array( 'status' => 'completed', 'date_modified' => new DateTime( '2026-12-04T08:00:00+00:00' ) ) );
+
+		$history = $this->run_good( array(), $order )['body']['order']['history'];
+
+		$this->assertSame(
+			array(
+				array( 'status_label' => 'Processing', 'at' => '2026-12-01T10:20:30+00:00' ),
+				array( 'status_label' => 'Completed', 'at' => '2026-12-04T08:00:00+00:00' ),
+			),
+			$history
+		);
+	}
+
+	public function test_history_does_not_repeat_the_current_status() {
+		Functions\when( 'wc_get_order_status_name' )->justReturn( 'Processing' );
+		Functions\when( 'wc_get_order_notes' )->justReturn(
+			array(
+				(object) array( 'content' => 'Order status changed from Pending payment to Processing.', 'added_by' => 'system', 'customer_note' => false, 'date_created' => new DateTime( '2026-12-01T10:20:30+00:00' ) ),
+			)
+		);
+
+		$this->assertCount( 1, $this->run_good()['body']['order']['history'] );
 	}
 
 	public function test_history_is_capped_at_20() {
